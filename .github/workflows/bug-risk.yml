@@ -1,0 +1,94 @@
+name: Bug-risk check
+
+# Extracts class metrics from the Java code in mock-java-repo/ with OpenStaticAnalyzer (the tool
+# behind the Unified Bug Dataset), scores every class with the model from bug_modeling.ipynb,
+# and fails if a class in a changed file is predicted to be high risk.
+
+on:
+  pull_request:
+    paths: ["mock-java-repo/**/*.java", "inference/**", "models/**", ".github/workflows/bug-risk.yml"]
+  push:
+    branches: [main]
+    paths: ["mock-java-repo/**/*.java", "inference/**", "models/**", ".github/workflows/bug-risk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSA_VERSION: "5.1.0"
+  JAVA_DIR: mock-java-repo
+
+jobs:
+  bug-risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # needed to diff against the base commit
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"  # OpenStaticAnalyzer requires JDK 11
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"  # must match the Python that saved the model
+          cache: pip
+          cache-dependency-path: inference/requirements.txt
+
+      - name: Install inference dependencies
+        run: pip install -r inference/requirements.txt
+
+      - name: Cache OpenStaticAnalyzer
+        id: osa-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/osa
+          key: osa-${{ env.OSA_VERSION }}-linux
+
+      - name: Download OpenStaticAnalyzer
+        if: steps.osa-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/osa
+          curl -fsSL "https://github.com/sed-inf-u-szeged/OpenStaticAnalyzer/releases/download/v${OSA_VERSION}/OpenStaticAnalyzer-${OSA_VERSION}-x64-Linux.tgz" \
+            | tar -xz -C ~/osa
+
+      - name: List changed Java files
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base="$PUSH_BEFORE"
+          if [ "$EVENT" = "pull_request" ]; then base="$PR_BASE"; fi
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No base commit (first push or manual run): checking every Java file."
+            git ls-files "$JAVA_DIR/*.java" > changed.txt
+          else
+            git diff --name-only --diff-filter=AMR "$base" HEAD -- "$JAVA_DIR/*.java" > changed.txt
+          fi
+          echo "Java files to check:"; cat changed.txt
+
+      - name: Extract metrics with OpenStaticAnalyzer
+        run: bash inference/run_osa.sh ~/osa "$JAVA_DIR" osa-results
+
+      - name: Predict bug risk and apply the gate
+        run: >
+          python inference/bugrisk.py
+          --results osa-results
+          --model models/bug_model.joblib
+          --changed-files changed.txt
+          --report bug-risk.md
+          --predictions bug-risk.csv
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bug-risk-report
+          path: |
+            bug-risk.md
+            bug-risk.csv
+          if-no-files-found: ignore

@@ -1,0 +1,7 @@
+# Pinned to the versions that trained and saved bug_model.joblib (see model_card.json).
+# A pickled scikit-learn model is only guaranteed to load with the same versions.
+scikit-learn==1.9.0
+numpy==2.3.2
+pandas==3.0.3
+scipy==1.17.1
+joblib==1.5.3

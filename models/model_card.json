@@ -1,0 +1,73 @@
+{
+  "model_name": "Random forest (deployment, 15 OpenStaticAnalyzer 5.1 features)",
+  "features": [
+    "LDC",
+    "LCOM5",
+    "CBO",
+    "AD",
+    "PUA",
+    "NOA",
+    "NOD",
+    "NG",
+    "NS",
+    "TLOC",
+    "TNLG",
+    "TNLPM",
+    "TNLS",
+    "complexity_per_method",
+    "coupling_per_line"
+  ],
+  "ratio_features": {
+    "complexity_per_method": [
+      "WMC",
+      "NM"
+    ],
+    "coupling_per_line": [
+      "CBO",
+      "LLOC"
+    ]
+  },
+  "log_cols": [
+    "LDC",
+    "LCOM5",
+    "CBO",
+    "PUA",
+    "NOA",
+    "NOD",
+    "NG",
+    "NS",
+    "TLOC",
+    "TNLG",
+    "TNLPM",
+    "TNLS",
+    "complexity_per_method",
+    "coupling_per_line"
+  ],
+  "warn_threshold": 0.49,
+  "fail_threshold": 0.75,
+  "osa": {
+    "version": "5.1.0",
+    "cloneMinLines": 10
+  },
+  "versions": {
+    "python": "3.13.5",
+    "scikit-learn": "1.9.0",
+    "numpy": "2.3.2",
+    "pandas": "3.0.3",
+    "joblib": "1.5.3"
+  },
+  "test_pr_auc": 0.559,
+  "test_roc_auc": 0.83,
+  "test_at_warn_threshold": {
+    "threshold": 0.49,
+    "precision": 0.485,
+    "recall": 0.614,
+    "share_flagged": 0.234
+  },
+  "test_at_fail_threshold": {
+    "threshold": 0.75,
+    "precision": 0.734,
+    "recall": 0.197,
+    "share_flagged": 0.049
+  }
+}

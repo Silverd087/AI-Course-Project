@@ -1,0 +1,16 @@
+# Dataset (1.5 GB, download separately) and local backups
+UnifiedBugDataset-1.2/
+backup_original/
+backup_before_presentation/
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# Outputs of the bug-risk check and OpenStaticAnalyzer
+osa-results/
+changed.txt
+bug-risk.md
+bug-risk.csv
+.columbus_java/
+osa.log

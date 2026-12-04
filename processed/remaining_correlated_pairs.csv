@@ -1,0 +1,3 @@
+feature_a,feature_b,abs_rho_between_them,target_rho_a,target_rho_b,weaker_for_target
+AD,CD,0.896,0.282,0.268,CD
+CBOI,NII,0.833,0.209,0.198,NII
