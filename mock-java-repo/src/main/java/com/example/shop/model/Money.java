@@ -22,7 +22,7 @@ public final class Money implements Comparable<Money> {
      * @param currency ISO 4217 code, for example "EUR"
      */
     public Money(BigDecimal amount, String currency) {
-        this.amount = amount.setScale(2, RoundingMode.HALF_EVEN);
+        this.amount = amount.setScale(2, RoundingMode.HALF_UP);
         this.currency = Objects.requireNonNull(currency);
     }
 
